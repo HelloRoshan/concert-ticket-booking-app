@@ -9,12 +9,12 @@ const baseURL = "http://127.0.0.1:5000/api/events";
 
 export async function getEventList() {
   const response = await axios.get(`${baseURL}`);
-  return response.data;
+  return response.data.data;
 }
 
 export async function getEventDetails(id:any) {
   const eventDetail = await axios.get(`${baseURL}/${id}`);
-  return eventDetail.data;
+  return eventDetail.data.data;
 }
 
 const router = createBrowserRouter([

@@ -28,7 +28,7 @@ export default function Home() {
                                 <CardMedia
                                 component="img"
                                 height="140"
-                                image={event.image}
+                                image={event.imageUrl}
                                 />
                                 <CardContent>
                                 <Typography gutterBottom variant="h5" component="div">

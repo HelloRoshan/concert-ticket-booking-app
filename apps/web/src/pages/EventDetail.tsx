@@ -4,21 +4,29 @@ import { useState } from "react";
 
 export default function NotFound() {
     const {eventDetail}  = useLoaderData();
+
     const [vipTierCount, setVIPTier] = useState(0);
     const [frTierCount, setFRTier] = useState(0);
     const [gaTierCount, setGATier] = useState(0);
 
 
-    function updateVIPTier(update) {
+    function updateVIPTier(update:any) {
         setVIPTier(vipTierCount + update);
     }
-    function updateFRTier(update) {
-        setVIPTier(frTierCount + update);
+    // function updateFRTier(update) {
+    //     setVIPTier(frTierCount + update);
+    // }
+    // function updateGATier(update) {
+    //     setVIPTier(gaTierCount + update);
+    // }
+    function totalAvailableTickets() {
+        let totalAvailableTickets = 0;
+        eventDetail?.eventTickets.map((ticket:any) => {
+            totalAvailableTickets += ticket.totalQuantity;
+            totalAvailableTickets -= ticket.soldQuantity;
+        });
+        return totalAvailableTickets;
     }
-    function updateGATier(update) {
-        setVIPTier(gaTierCount + update);
-    }
-
     function checkOutTotal() {
         return `$${((vipTierCount*100)+(frTierCount*50)+(gaTierCount*10))}`
     }
@@ -28,7 +36,7 @@ export default function NotFound() {
         <>
             <div className="container">
                 <section className="event-details my-[2rem]">
-                    <img src={eventDetail.image} className="h-90 w-200 object-cover rounded-md" alt={eventDetail.title} />
+                    <img src={eventDetail.imageUrl} className="h-90 w-200 object-cover rounded-md" alt={eventDetail.title} />
                     <h1 className="text-4xl font-bold tracking-tight text-gray-900 mt-[24px]">{eventDetail.title}</h1>
                     <h3 className="text-xl italic text-gray-600 mt-[8px]">{eventDetail.description}</h3>
                     <h1 className="text-2xl font-medium mt-[32px] text-gray-800">Venue:</h1>
@@ -37,16 +45,16 @@ export default function NotFound() {
                     <h3 className="text-lg italic text-gray-600">{eventDetail.venue.city}, {eventDetail.venue.country}</h3>
                     <h1 className="text-lg italic text-gray-600">Door Opens: {UTC2LocalDateTime(eventDetail.startAt)}</h1>
                 </section>
+                    <div>Only {totalAvailableTickets()} tickets remaining</div>
                 <section className="event-booking-details mb-4">
-                    <div>Total {} Tickets Left</div>
-                    <div>Note: There is a {} ticket limit for this event</div>
+                    {/* <div>Note: There is a {} ticket limit for this event</div> */}
                     <form action="">
                         {
-                            eventDetail.ticketTiers.map((tier: any, index: number) => {
+                            eventDetail.eventTickets.map((tier: any, index: number) => {
                                 return(
                                     <div className="py-3 mb-4 flex justify-between" style={{ maxWidth: "500px"}} key={index}>
                                         <div>
-                                            <div className="tier-name text-md"><span className="font-bold">{tier.name}</span>  USD ${tier.price}</div>
+                                            <div className="tier-name text-md"><span className="font-bold">{tier.category.name}</span>  USD ${tier.category.defaultPrice}</div>
                                             <div className="text-sm">{tier.totalQuantity - tier.soldQuantity} of {tier.totalQuantity} left</div>
                                         </div>
                                         
