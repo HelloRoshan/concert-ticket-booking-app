@@ -1,28 +1,22 @@
-import express from 'express';
-import cors from 'cors';
 
-// Import Mock Data
-import events from "./eventMock";
+import "dotenv/config";
+import app from "./app";
+import { db } from "./prisma/db";
 
-const app = express();
+const PORT = Number(process.env.PORT) || 5000;
 
-app.use(cors()); // Allows all origins
-
-// GET - Retrieve all eventslist
-app.get('/eventslist', (req, res) => {
-  res.json(events);
+const server = app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });
 
-app.get('/event/:id', (req, res) => {
-  const { id } = req.params;
-  const eventDetail = events.find(e=> e.id == id )
-  res.json(eventDetail);
-})
+async function shutdown() {
+  console.log("Shutting down server...");
 
-app.put('/booking', (req, res) => {
-  // need name, email, phone number, event id
-})
+  server.close(async () => {
+    await db.close();
+    process.exit(0);
+  });
+}
 
-app.listen(8080, () => {
-  console.log('REST API server running on port 8080');
-});
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

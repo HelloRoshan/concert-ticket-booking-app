@@ -5,15 +5,15 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import EventDetail from "./pages/EventDetail";
 import axios from "axios";
-const baseURL = "http://127.0.0.1:8080/";
+const baseURL = "http://127.0.0.1:5000/api/events";
 
 export async function getEventList() {
-  const response = await axios.get(`${baseURL}eventslist`);
+  const response = await axios.get(`${baseURL}`);
   return response.data;
 }
 
 export async function getEventDetails(id:any) {
-  const eventDetail = await axios.get(`${baseURL}event/${id}`);
+  const eventDetail = await axios.get(`${baseURL}/${id}`);
   return eventDetail.data;
 }
 

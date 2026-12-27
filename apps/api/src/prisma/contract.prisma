@@ -1,0 +1,133 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum TicketStatus {
+  ISSUED
+  CHECKED_IN
+  CANCELLED
+}
+
+model Venue {
+  id        Uuid   @id @onCreate(uuid())
+  name      String
+  address   String
+  city      String
+  country   String
+
+  events    Event[]
+
+  @@map("venues")
+}
+
+model Event {
+  id          Uuid        @id @onCreate(uuid())
+  title       String
+  description String?
+  venueId     Uuid        @map("venue_id")
+  startAt     DateTime    @map("start_at")
+  endAt       DateTime    @map("end_at")
+  status      EventStatus @default(DRAFT)
+  imageUrl    String?     @map("image_url")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @default(now()) @onUpdate(now()) @map("updated_at")
+
+  venue        Venue         @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  eventTickets EventTicket[]
+  bookings     Booking[]
+
+  @@map("events")
+}
+
+model TicketCategory {
+  id           Uuid     @id @onCreate(uuid())
+  name         String   @unique
+  description  String?
+  defaultPrice Decimal(as: string, precision: 10, scale: 2) @map("default_price")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  eventTickets EventTicket[]
+
+  @@map("ticket_categories")
+}
+
+model EventTicket {
+  id               Uuid     @id @onCreate(uuid())
+  eventId          Uuid     @map("event_id")
+  categoryId       Uuid     @map("category_id")
+  price            Decimal(as: string, precision: 10, scale: 2)
+  currency         String(storage: varchar, length: 3) @default("NPR")
+  totalQuantity    Int      @map("total_quantity")
+  reservedQuantity Int      @default(0) @map("reserved_quantity")
+  soldQuantity     Int      @default(0) @map("sold_quantity")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  event        Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  category     TicketCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  bookingItems BookingItem[]
+
+  @@unique([eventId, categoryId])
+  @@map("event_tickets")
+}
+
+model Booking {
+  id               Uuid          @id @onCreate(uuid())
+  bookingReference String        @unique @map("booking_reference")
+  eventId          Uuid          @map("event_id")
+  customerName     String        @map("customer_name")
+  customerEmail    String        @map("customer_email")
+  totalAmount      Decimal(as: string, precision: 10, scale: 2) @default(0) @map("total_amount")
+  status           BookingStatus @default(PENDING)
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  event Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  items BookingItem[]
+
+  @@map("bookings")
+}
+
+model BookingItem {
+  id            Uuid   @id @onCreate(uuid())
+  bookingId     Uuid   @map("booking_id")
+  eventTicketId Uuid   @map("event_ticket_id")
+  quantity      Int
+  unitPrice     Decimal(as: string, precision: 10, scale: 2) @map("unit_price")
+  subtotal      Decimal(as: string, precision: 10, scale: 2)
+
+  booking     Booking     @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  eventTicket EventTicket @relation(fields: [eventTicketId], references: [id], onDelete: Restrict)
+  tickets     Ticket[]
+
+  @@unique([bookingId, eventTicketId])
+  @@map("booking_items")
+}
+
+model Ticket {
+  id            Uuid         @id @onCreate(uuid())
+  bookingItemId Uuid         @map("booking_item_id")
+  ticketCode    String       @unique @map("ticket_code")
+  status        TicketStatus @default(ISSUED)
+  checkedInAt   DateTime?    @map("checked_in_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  bookingItem BookingItem @relation(fields: [bookingItemId], references: [id], onDelete: Restrict)
+
+  @@map("tickets")
+}

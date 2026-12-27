@@ -1,0 +1,1309 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.booking_items",
+    "label": "Create table \"booking_items\"",
+    "summary": "Creates table \"booking_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"booking_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"booking_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"booking_items\"",
+        "sql": "CREATE TABLE \"public\".\"booking_items\" (\n  \"booking_id\" uuid NOT NULL,\n  \"event_ticket_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"subtotal\" numeric(10,2) NOT NULL,\n  \"unit_price\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"booking_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"booking_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bookings",
+    "label": "Create table \"bookings\"",
+    "summary": "Creates table \"bookings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bookings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bookings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bookings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bookings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bookings\"",
+        "sql": "CREATE TABLE \"public\".\"bookings\" (\n  \"booking_reference\" text NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"customer_email\" text NOT NULL,\n  \"customer_name\" text NOT NULL,\n  \"event_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"total_amount\" numeric(10,2) DEFAULT '0.00'::numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"bookings_status_check_62239f48\" CHECK (\"status\" IN ('PENDING', 'CONFIRMED', 'CANCELLED', 'EXPIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bookings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bookings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bookings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.event_tickets",
+    "label": "Create table \"event_tickets\"",
+    "summary": "Creates table \"event_tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"event_tickets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"event_tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"event_tickets\"",
+        "sql": "CREATE TABLE \"public\".\"event_tickets\" (\n  \"category_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency\" character varying(3) DEFAULT 'NPR' NOT NULL,\n  \"event_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"price\" numeric(10,2) NOT NULL,\n  \"reserved_quantity\" int4 DEFAULT 0 NOT NULL,\n  \"sold_quantity\" int4 DEFAULT 0 NOT NULL,\n  \"total_quantity\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"event_tickets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"event_tickets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.events",
+    "label": "Create table \"events\"",
+    "summary": "Creates table \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"events\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"events\"",
+        "sql": "CREATE TABLE \"public\".\"events\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"end_at\" timestamptz(3) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"image_url\" text,\n  \"start_at\" timestamptz(3) NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"title\" text NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"venue_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"events_status_check_a78ed678\" CHECK (\"status\" IN ('DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"events\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"events\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"events\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ticket_categories",
+    "label": "Create table \"ticket_categories\"",
+    "summary": "Creates table \"ticket_categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ticket_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ticket_categories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ticket_categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ticket_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ticket_categories\"",
+        "sql": "CREATE TABLE \"public\".\"ticket_categories\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"default_price\" numeric(10,2) NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ticket_categories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ticket_categories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ticket_categories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.tickets",
+    "label": "Create table \"tickets\"",
+    "summary": "Creates table \"tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tickets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tickets\"",
+        "sql": "CREATE TABLE \"public\".\"tickets\" (\n  \"booking_item_id\" uuid NOT NULL,\n  \"checked_in_at\" timestamptz(3),\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"status\" text DEFAULT 'ISSUED' NOT NULL,\n  \"ticket_code\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"tickets_status_check_5f79fe7d\" CHECK (\"status\" IN ('ISSUED', 'CHECKED_IN', 'CANCELLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tickets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"tickets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tickets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.venues",
+    "label": "Create table \"venues\"",
+    "summary": "Creates table \"venues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venues\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"venues\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venues\"",
+        "sql": "CREATE TABLE \"public\".\"venues\" (\n  \"address\" text NOT NULL,\n  \"city\" text NOT NULL,\n  \"country\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venues\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"venues\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venues\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.booking_items.booking_items_booking_id_event_ticket_id_key",
+    "label": "Add unique constraint on \"booking_items\" (booking_id, event_ticket_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "booking_items_booking_id_event_ticket_id_key",
+        "table": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"booking_items_booking_id_event_ticket_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booking_items_booking_id_event_ticket_id_key",
+          "public",
+          "\"public\".\"booking_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"booking_items_booking_id_event_ticket_id_key\" on \"booking_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"booking_items_booking_id_event_ticket_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"booking_items\" ADD CONSTRAINT \"booking_items_booking_id_event_ticket_id_key\" UNIQUE (\"booking_id\", \"event_ticket_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"booking_items_booking_id_event_ticket_id_key\" exists on (booking_id, event_ticket_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "booking_items_booking_id_event_ticket_id_key",
+          "public",
+          "\"public\".\"booking_items\"",
+          "u",
+          "[\"booking_id\",\"event_ticket_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.bookings.bookings_booking_reference_key",
+    "label": "Add unique constraint on \"bookings\" (booking_reference)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "bookings_booking_reference_key",
+        "table": "bookings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"bookings_booking_reference_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bookings_booking_reference_key",
+          "public",
+          "\"public\".\"bookings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"bookings_booking_reference_key\" on \"bookings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"bookings_booking_reference_key\"",
+        "sql": "ALTER TABLE \"public\".\"bookings\" ADD CONSTRAINT \"bookings_booking_reference_key\" UNIQUE (\"booking_reference\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"bookings_booking_reference_key\" exists on (booking_reference)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "bookings_booking_reference_key",
+          "public",
+          "\"public\".\"bookings\"",
+          "u",
+          "[\"booking_reference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.event_tickets.event_tickets_event_id_category_id_key",
+    "label": "Add unique constraint on \"event_tickets\" (event_id, category_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "event_tickets_event_id_category_id_key",
+        "table": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"event_tickets_event_id_category_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "event_tickets_event_id_category_id_key",
+          "public",
+          "\"public\".\"event_tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"event_tickets_event_id_category_id_key\" on \"event_tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"event_tickets_event_id_category_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"event_tickets\" ADD CONSTRAINT \"event_tickets_event_id_category_id_key\" UNIQUE (\"event_id\", \"category_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"event_tickets_event_id_category_id_key\" exists on (event_id, category_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "event_tickets_event_id_category_id_key",
+          "public",
+          "\"public\".\"event_tickets\"",
+          "u",
+          "[\"event_id\",\"category_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ticket_categories.ticket_categories_name_key",
+    "label": "Add unique constraint on \"ticket_categories\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ticket_categories_name_key",
+        "table": "ticket_categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ticket_categories_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ticket_categories_name_key",
+          "public",
+          "\"public\".\"ticket_categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ticket_categories_name_key\" on \"ticket_categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ticket_categories_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"ticket_categories\" ADD CONSTRAINT \"ticket_categories_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ticket_categories_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ticket_categories_name_key",
+          "public",
+          "\"public\".\"ticket_categories\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.tickets.tickets_ticket_code_key",
+    "label": "Add unique constraint on \"tickets\" (ticket_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "tickets_ticket_code_key",
+        "table": "tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tickets_ticket_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tickets_ticket_code_key",
+          "public",
+          "\"public\".\"tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tickets_ticket_code_key\" on \"tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"tickets_ticket_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"tickets\" ADD CONSTRAINT \"tickets_ticket_code_key\" UNIQUE (\"ticket_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"tickets_ticket_code_key\" exists on (ticket_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "tickets_ticket_code_key",
+          "public",
+          "\"public\".\"tickets\"",
+          "u",
+          "[\"ticket_code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.booking_items.booking_items_booking_id_idx_aeea169b",
+    "label": "Create index \"booking_items_booking_id_idx_aeea169b\" on \"booking_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "booking_items_booking_id_idx_aeea169b",
+        "table": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"booking_items_booking_id_idx_aeea169b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items_booking_id_idx_aeea169b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"booking_items_booking_id_idx_aeea169b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"booking_items_booking_id_idx_aeea169b\"",
+        "sql": "CREATE INDEX \"booking_items_booking_id_idx_aeea169b\" ON \"public\".\"booking_items\" (\"booking_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"booking_items_booking_id_idx_aeea169b\" exists on \"booking_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items_booking_id_idx_aeea169b\"",
+          "i",
+          "I",
+          "\"public\".\"booking_items\"",
+          "btree",
+          "[\"booking_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.booking_items.booking_items_event_ticket_id_idx_37c4c9a6",
+    "label": "Create index \"booking_items_event_ticket_id_idx_37c4c9a6\" on \"booking_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "booking_items_event_ticket_id_idx_37c4c9a6",
+        "table": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"booking_items_event_ticket_id_idx_37c4c9a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items_event_ticket_id_idx_37c4c9a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"booking_items_event_ticket_id_idx_37c4c9a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"booking_items_event_ticket_id_idx_37c4c9a6\"",
+        "sql": "CREATE INDEX \"booking_items_event_ticket_id_idx_37c4c9a6\" ON \"public\".\"booking_items\" (\"event_ticket_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"booking_items_event_ticket_id_idx_37c4c9a6\" exists on \"booking_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"booking_items_event_ticket_id_idx_37c4c9a6\"",
+          "i",
+          "I",
+          "\"public\".\"booking_items\"",
+          "btree",
+          "[\"event_ticket_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bookings.bookings_event_id_idx_a0568112",
+    "label": "Create index \"bookings_event_id_idx_a0568112\" on \"bookings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bookings_event_id_idx_a0568112",
+        "table": "bookings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bookings_event_id_idx_a0568112\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bookings_event_id_idx_a0568112\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bookings_event_id_idx_a0568112\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bookings_event_id_idx_a0568112\"",
+        "sql": "CREATE INDEX \"bookings_event_id_idx_a0568112\" ON \"public\".\"bookings\" (\"event_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bookings_event_id_idx_a0568112\" exists on \"bookings\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bookings_event_id_idx_a0568112\"",
+          "i",
+          "I",
+          "\"public\".\"bookings\"",
+          "btree",
+          "[\"event_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.event_tickets.event_tickets_category_id_idx_da7213d4",
+    "label": "Create index \"event_tickets_category_id_idx_da7213d4\" on \"event_tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "event_tickets_category_id_idx_da7213d4",
+        "table": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"event_tickets_category_id_idx_da7213d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets_category_id_idx_da7213d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"event_tickets_category_id_idx_da7213d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"event_tickets_category_id_idx_da7213d4\"",
+        "sql": "CREATE INDEX \"event_tickets_category_id_idx_da7213d4\" ON \"public\".\"event_tickets\" (\"category_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"event_tickets_category_id_idx_da7213d4\" exists on \"event_tickets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets_category_id_idx_da7213d4\"",
+          "i",
+          "I",
+          "\"public\".\"event_tickets\"",
+          "btree",
+          "[\"category_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.event_tickets.event_tickets_event_id_idx_a0568112",
+    "label": "Create index \"event_tickets_event_id_idx_a0568112\" on \"event_tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "event_tickets_event_id_idx_a0568112",
+        "table": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"event_tickets_event_id_idx_a0568112\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets_event_id_idx_a0568112\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"event_tickets_event_id_idx_a0568112\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"event_tickets_event_id_idx_a0568112\"",
+        "sql": "CREATE INDEX \"event_tickets_event_id_idx_a0568112\" ON \"public\".\"event_tickets\" (\"event_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"event_tickets_event_id_idx_a0568112\" exists on \"event_tickets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"event_tickets_event_id_idx_a0568112\"",
+          "i",
+          "I",
+          "\"public\".\"event_tickets\"",
+          "btree",
+          "[\"event_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.events.events_venue_id_idx_7506cf3f",
+    "label": "Create index \"events_venue_id_idx_7506cf3f\" on \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "events_venue_id_idx_7506cf3f",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"events_venue_id_idx_7506cf3f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"events_venue_id_idx_7506cf3f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"events_venue_id_idx_7506cf3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"events_venue_id_idx_7506cf3f\"",
+        "sql": "CREATE INDEX \"events_venue_id_idx_7506cf3f\" ON \"public\".\"events\" (\"venue_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"events_venue_id_idx_7506cf3f\" exists on \"events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"events_venue_id_idx_7506cf3f\"",
+          "i",
+          "I",
+          "\"public\".\"events\"",
+          "btree",
+          "[\"venue_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tickets.tickets_booking_item_id_idx_5072c4d1",
+    "label": "Create index \"tickets_booking_item_id_idx_5072c4d1\" on \"tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tickets_booking_item_id_idx_5072c4d1",
+        "table": "tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tickets_booking_item_id_idx_5072c4d1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tickets_booking_item_id_idx_5072c4d1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tickets_booking_item_id_idx_5072c4d1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tickets_booking_item_id_idx_5072c4d1\"",
+        "sql": "CREATE INDEX \"tickets_booking_item_id_idx_5072c4d1\" ON \"public\".\"tickets\" (\"booking_item_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tickets_booking_item_id_idx_5072c4d1\" exists on \"tickets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tickets_booking_item_id_idx_5072c4d1\"",
+          "i",
+          "I",
+          "\"public\".\"tickets\"",
+          "btree",
+          "[\"booking_item_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.booking_items.booking_items_booking_id_fkey",
+    "label": "Add foreign key \"booking_items_booking_id_fkey\" on \"booking_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "booking_items_booking_id_fkey",
+        "table": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"booking_items_booking_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booking_items_booking_id_fkey",
+          "public",
+          "\"public\".\"booking_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"booking_items_booking_id_fkey\" on \"booking_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"booking_items_booking_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"booking_items\"\nADD CONSTRAINT \"booking_items_booking_id_fkey\"\nFOREIGN KEY (\"booking_id\")\nREFERENCES \"public\".\"bookings\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"booking_items_booking_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "booking_items_booking_id_fkey",
+          "public",
+          "\"public\".\"booking_items\"",
+          "f",
+          "[\"booking_id\"]",
+          "\"public\".\"bookings\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.booking_items.booking_items_event_ticket_id_fkey",
+    "label": "Add foreign key \"booking_items_event_ticket_id_fkey\" on \"booking_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "booking_items_event_ticket_id_fkey",
+        "table": "booking_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"booking_items_event_ticket_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "booking_items_event_ticket_id_fkey",
+          "public",
+          "\"public\".\"booking_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"booking_items_event_ticket_id_fkey\" on \"booking_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"booking_items_event_ticket_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"booking_items\"\nADD CONSTRAINT \"booking_items_event_ticket_id_fkey\"\nFOREIGN KEY (\"event_ticket_id\")\nREFERENCES \"public\".\"event_tickets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"booking_items_event_ticket_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "booking_items_event_ticket_id_fkey",
+          "public",
+          "\"public\".\"booking_items\"",
+          "f",
+          "[\"event_ticket_id\"]",
+          "\"public\".\"event_tickets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bookings.bookings_event_id_fkey",
+    "label": "Add foreign key \"bookings_event_id_fkey\" on \"bookings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bookings_event_id_fkey",
+        "table": "bookings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bookings_event_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bookings_event_id_fkey",
+          "public",
+          "\"public\".\"bookings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bookings_event_id_fkey\" on \"bookings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bookings_event_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bookings\"\nADD CONSTRAINT \"bookings_event_id_fkey\"\nFOREIGN KEY (\"event_id\")\nREFERENCES \"public\".\"events\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bookings_event_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bookings_event_id_fkey",
+          "public",
+          "\"public\".\"bookings\"",
+          "f",
+          "[\"event_id\"]",
+          "\"public\".\"events\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.event_tickets.event_tickets_category_id_fkey",
+    "label": "Add foreign key \"event_tickets_category_id_fkey\" on \"event_tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "event_tickets_category_id_fkey",
+        "table": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"event_tickets_category_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "event_tickets_category_id_fkey",
+          "public",
+          "\"public\".\"event_tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"event_tickets_category_id_fkey\" on \"event_tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"event_tickets_category_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"event_tickets\"\nADD CONSTRAINT \"event_tickets_category_id_fkey\"\nFOREIGN KEY (\"category_id\")\nREFERENCES \"public\".\"ticket_categories\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"event_tickets_category_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "event_tickets_category_id_fkey",
+          "public",
+          "\"public\".\"event_tickets\"",
+          "f",
+          "[\"category_id\"]",
+          "\"public\".\"ticket_categories\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.event_tickets.event_tickets_event_id_fkey",
+    "label": "Add foreign key \"event_tickets_event_id_fkey\" on \"event_tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "event_tickets_event_id_fkey",
+        "table": "event_tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"event_tickets_event_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "event_tickets_event_id_fkey",
+          "public",
+          "\"public\".\"event_tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"event_tickets_event_id_fkey\" on \"event_tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"event_tickets_event_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"event_tickets\"\nADD CONSTRAINT \"event_tickets_event_id_fkey\"\nFOREIGN KEY (\"event_id\")\nREFERENCES \"public\".\"events\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"event_tickets_event_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "event_tickets_event_id_fkey",
+          "public",
+          "\"public\".\"event_tickets\"",
+          "f",
+          "[\"event_id\"]",
+          "\"public\".\"events\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.events.events_venue_id_fkey",
+    "label": "Add foreign key \"events_venue_id_fkey\" on \"events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "events_venue_id_fkey",
+        "table": "events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"events_venue_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "events_venue_id_fkey",
+          "public",
+          "\"public\".\"events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"events_venue_id_fkey\" on \"events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"events_venue_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"events\"\nADD CONSTRAINT \"events_venue_id_fkey\"\nFOREIGN KEY (\"venue_id\")\nREFERENCES \"public\".\"venues\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"events_venue_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "events_venue_id_fkey",
+          "public",
+          "\"public\".\"events\"",
+          "f",
+          "[\"venue_id\"]",
+          "\"public\".\"venues\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tickets.tickets_booking_item_id_fkey",
+    "label": "Add foreign key \"tickets_booking_item_id_fkey\" on \"tickets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tickets_booking_item_id_fkey",
+        "table": "tickets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tickets_booking_item_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tickets_booking_item_id_fkey",
+          "public",
+          "\"public\".\"tickets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tickets_booking_item_id_fkey\" on \"tickets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tickets_booking_item_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tickets\"\nADD CONSTRAINT \"tickets_booking_item_id_fkey\"\nFOREIGN KEY (\"booking_item_id\")\nREFERENCES \"public\".\"booking_items\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tickets_booking_item_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tickets_booking_item_id_fkey",
+          "public",
+          "\"public\".\"tickets\"",
+          "f",
+          "[\"booking_item_id\"]",
+          "\"public\".\"booking_items\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]
