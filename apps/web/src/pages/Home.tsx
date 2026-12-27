@@ -34,7 +34,7 @@ export default function Home() {
                                 <Typography gutterBottom variant="h5" component="div">
                                     {event.title}
                                 </Typography>
-                                <Typography gutterBottom variant="h5" component="div">
+                                <Typography gutterBottom variant="body2" component="div" className='italic'>
                                     {UTC2LocalDateTime(event.startAt)}
                                 </Typography>
                                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
