@@ -12,7 +12,7 @@ export async function getEventList() {
   return response.data;
 }
 
-export async function getEventDetails(id: number) {
+export async function getEventDetails(id:any) {
   const eventDetail = await axios.get(`${baseURL}event/${id}`);
   return eventDetail.data;
 }
@@ -27,7 +27,7 @@ const router = createBrowserRouter([
         Component: Home,
         loader: async() => {
           return { events: await getEventList() }},
-        HydrateFallback: () => <p>Loading items...</p>,
+        HydrateFallback: () => <p>Loading Events ...</p>,
       },
       {
         path: "*",
@@ -40,7 +40,10 @@ const router = createBrowserRouter([
           {
             path: ":id",
             Component: EventDetail,
-            // loader: getEventDetails,
+            loader: async({params}) => {
+              return { eventDetail: await getEventDetails(params.id)}
+            },
+            HydrateFallback: () => <p>Loading Event Details ...</p>,
           }
         ]
       }
