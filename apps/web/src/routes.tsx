@@ -1,14 +1,20 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 
 import RootLayout from "./layouts/RootLayout";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import EventDetail from "./pages/EventDetail";
 import axios from "axios";
+const baseURL = "http://127.0.0.1:8080/";
 
 export async function getEventList() {
-  const response = await axios.get('http://127.0.0.1:8080/eventslist');
-  console.log(response.data)
+  const response = await axios.get(`${baseURL}eventslist`);
   return response.data;
+}
+
+export async function getEventDetails(id: number) {
+  const eventDetail = await axios.get(`${baseURL}event/${id}`);
+  return eventDetail.data;
 }
 
 const router = createBrowserRouter([
@@ -27,6 +33,17 @@ const router = createBrowserRouter([
         path: "*",
         Component: NotFound,
       },
+      {
+        path: 'event',
+        children: [
+          {index: true, loader: () => redirect("/")},
+          {
+            path: ":id",
+            Component: EventDetail,
+            // loader: getEventDetails,
+          }
+        ]
+      }
     ],
   },
 ]);

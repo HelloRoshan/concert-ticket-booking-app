@@ -21,10 +21,10 @@ let events = [
       "city": "Kathmandu",
       "country": "Nepal"
     },
-    "startAt": "2027-02-15T16:00:00+05:45",
-    "endAt": "2027-02-15T22:00:00+05:45",
-    "bookingStartAt": "2027-01-01T10:00:00+05:45",
-    "bookingEndAt": "2027-02-14T23:59:00+05:45",
+    "startAt": "2027-02-15T10:15:00.000Z",
+    "endAt": "2027-02-15T16:15:00.000Z",
+    "bookingStartAt": "2027-01-15T18:15:00.000Z",
+    "bookingEndAt": "2027-02-15T10:00:00.000Z",
     "status": "PUBLISHED",
     "image": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&auto=format&fit=crop",
     "ticketTiers": [
@@ -65,10 +65,10 @@ let events = [
       "city": "Kathmandu",
       "country": "Nepal"
     },
-    "startAt": "2027-03-20T17:00:00+05:45",
-    "endAt": "2027-03-20T23:00:00+05:45",
-    "bookingStartAt": "2027-01-15T09:00:00+05:45",
-    "bookingEndAt": "2027-03-19T23:59:00+05:45",
+    "startAt": "2027-03-20T11:15:00.000Z",
+    "endAt": "2027-03-20T17:15:00.000Z",
+    "bookingStartAt": "2027-02-20T18:15:00.000Z",
+    "bookingEndAt": "2027-03-20T11:00:00.000Z",
     "status": "PUBLISHED",
     "image": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop",
     "ticketTiers": [
@@ -109,10 +109,10 @@ let events = [
       "city": "Kathmandu",
       "country": "Nepal"
     },
-    "startAt": "2027-02-28T18:00:00+05:45",
-    "endAt": "2027-02-28T22:00:00+05:45",
-    "bookingStartAt": "2027-01-20T09:00:00+05:45",
-    "bookingEndAt": "2027-02-27T23:59:00+05:45",
+    "startAt": "2027-02-28T12:15:00.000Z",
+    "endAt": "2027-02-28T16:15:00.000Z",
+    "bookingStartAt": "2027-01-28T18:15:00.000Z",
+    "bookingEndAt": "2027-02-28T12:00:00.000Z",
     "status": "PUBLISHED",
     "image": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop",
     "ticketTiers": [
@@ -153,10 +153,10 @@ let events = [
       "city": "Kathmandu",
       "country": "Nepal"
     },
-    "startAt": "2027-04-10T17:00:00+05:45",
-    "endAt": "2027-04-10T23:00:00+05:45",
-    "bookingStartAt": "2027-02-01T09:00:00+05:45",
-    "bookingEndAt": "2027-04-09T23:59:00+05:45",
+    "startAt": "2027-04-10T11:15:00.000Z",
+    "endAt": "2027-04-10T17:15:00.000Z",
+    "bookingStartAt": "2027-03-10T18:15:00.000Z",
+    "bookingEndAt": "2027-04-10T11:00:00.000Z",
     "status": "PUBLISHED",
     "image": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&auto=format&fit=crop",
     "ticketTiers": [
@@ -206,10 +206,10 @@ let events = [
       "city": "Kathmandu",
       "country": "Nepal"
     },
-    "startAt": "2027-05-15T18:30:00+05:45",
-    "endAt": "2027-05-15T22:00:00+05:45",
-    "bookingStartAt": "2027-03-01T09:00:00+05:45",
-    "bookingEndAt": "2027-05-14T23:59:00+05:45",
+    "startAt": "2027-05-15T12:45:00.000Z",
+    "endAt": "2027-05-15T16:15:00.000Z",
+    "bookingStartAt": "2027-04-15T18:15:00.000Z",
+    "bookingEndAt": "2027-05-15T12:30:00.000Z",
     "status": "PUBLISHED",
     "image": "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=1200&auto=format&fit=crop",
     "ticketTiers": [
