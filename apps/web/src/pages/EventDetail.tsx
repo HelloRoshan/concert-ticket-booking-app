@@ -1,6 +1,7 @@
 import { useLoaderData } from "react-router";
-import { UTC2LocalDateTime } from "../utils/utils"
 import { useState } from "react";
+import axios from "axios";
+import EventInfo from "../compoenents/EventInfo";
 
 export default function NotFound() {
     const {eventDetail}  = useLoaderData();
@@ -8,6 +9,7 @@ export default function NotFound() {
     const [vipTierCount, setVIPTier] = useState(0);
     const [frTierCount, setFRTier] = useState(0);
     const [gaTierCount, setGATier] = useState(0);
+    const [isProcessing, setProcessing] = useState(false); 
 
 
     function updateVIPTier(update:any) {
@@ -31,24 +33,40 @@ export default function NotFound() {
         return `$${((vipTierCount*100)+(frTierCount*50)+(gaTierCount*10))}`
     }
 
+    function bookTickets(e: any) {
+        e.preventDefault();
+        // try{
+        //     setProcessing(true);
+        //     axios.post("127.0.0.1/api/bookings", {
+        //         eventId: eventDetail.eventTickets[0].eventId;
+        //         customerName: string;
+        //         customerEmail: string;
+        //          for each tier
+        //         items: {
+        //             eventTicketId: string;
+        //             quantity: number;
+        //         }
+        //     })
+        //     .then((response) =>{
+        //         console.log(response)
+        //     });
+
+        // } catch(err) {
+        //     console.log(err)
+        // }
+        
+        
+    }
+
 
     return (
         <>
             <div className="container">
-                <section className="event-details my-[2rem]">
-                    <img src={eventDetail.imageUrl} className="h-90 w-200 object-cover rounded-md" alt={eventDetail.title} />
-                    <h1 className="text-4xl font-bold tracking-tight text-gray-900 mt-[24px]">{eventDetail.title}</h1>
-                    <h3 className="text-xl italic text-gray-600 mt-[8px]">{eventDetail.description}</h3>
-                    <h1 className="text-2xl font-medium mt-[32px] text-gray-800">Venue:</h1>
-                    <h3 className="text-lg italic text-gray-600">{eventDetail.venue.name}</h3>
-                    <h3 className="text-lg italic text-gray-600">{eventDetail.venue.address}</h3>
-                    <h3 className="text-lg italic text-gray-600">{eventDetail.venue.city}, {eventDetail.venue.country}</h3>
-                    <h1 className="text-lg italic text-gray-600">Door Opens: {UTC2LocalDateTime(eventDetail.startAt)}</h1>
-                </section>
-                    <div>Only {totalAvailableTickets()} tickets remaining</div>
+                <EventInfo event={eventDetail}/>
+                <div>Only {totalAvailableTickets()} tickets remaining</div>
                 <section className="event-booking-details mb-4">
                     {/* <div>Note: There is a {} ticket limit for this event</div> */}
-                    <form action="">
+                    <form onSubmit={bookTickets}>
                         {
                             eventDetail.eventTickets.map((tier: any, index: number) => {
                                 return(
@@ -60,12 +78,12 @@ export default function NotFound() {
                                         
                                         <div className="mt-2">
                                             <input type="button" value="-"
-                                            className={`bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded ${vipTierCount ==0 ? "cursor-not-allowed" : ""}`}
+                                            className={`bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded ${vipTierCount ==0 ? "disabled:opacity-25 cursor-not-allowed" : ""}`}
                                             onClick={() => updateVIPTier(-1)}
                                             disabled={vipTierCount ==0 ? true : false} />
                                             <span className="ticket-count px-4" style={{minWidth: '40px'}}>{vipTierCount}</span>
                                             <input type="button"
-                                            className={`bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded ${vipTierCount >= (tier.totalQuantity- tier.soldQuantity)? "cursor-not-allowed": ""}`}
+                                            className={`bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded ${vipTierCount >= (tier.totalQuantity- tier.soldQuantity)? "disabled:opacity-25 cursor-not-allowed": ""}`}
                                             onClick={() => updateVIPTier(1)}
                                             disabled={(vipTierCount >= (tier.totalQuantity- tier.soldQuantity)) ? true : false}
                                             value="+"  />
@@ -79,7 +97,9 @@ export default function NotFound() {
                         <input type="email" placeholder="Email" className="mb-3 shadow appearance-none border rounded w-lg mx-2 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required/>
                         <input type="tel" placeholder="Phone Number" className="mb-3 shadow appearance-none border rounded w-lg mx-2 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" />
                         {/* Switch text choose ticket and enter details to checkout */}
-                        <button type="submit" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 border border-blue-700 rounded">Checkout {checkOutTotal()}</button>
+                        <button type="submit"
+                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 border border-blue-700 rounded ${isProcessing ? 'cursor-not-allowed disabled:opacity-25': ''}`}
+                        disabled={isProcessing? true: false}>Checkout {checkOutTotal()}</button>
                     </form>
                 </section>
             </div>
