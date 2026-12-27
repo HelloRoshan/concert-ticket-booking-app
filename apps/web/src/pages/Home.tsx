@@ -5,17 +5,7 @@ import Typography from '@mui/material/Typography';
 import CardActionArea from '@mui/material/CardActionArea';
 
 import { useLoaderData } from "react-router";
-
-function UTC2LocalDateTime(date: any) {
-    return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(date));
-}
+import { UTC2LocalDateTime } from '../utils/utils';
 
 export default function Home() {
     const {events}  = useLoaderData();

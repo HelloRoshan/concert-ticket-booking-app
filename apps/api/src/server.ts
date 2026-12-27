@@ -19,6 +19,10 @@ app.get('/event/:id', (req, res) => {
   res.json(eventDetail);
 })
 
+app.put('/booking', (req, res) => {
+  // need name, email, phone number, event id
+})
+
 app.listen(8080, () => {
   console.log('REST API server running on port 8080');
 });
