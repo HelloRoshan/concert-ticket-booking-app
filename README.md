@@ -1,12 +1,12 @@
 
-## Concert Ticket Booking
+# Concert Ticket Booking
 
 This is a Concert Ticket Booking App. The Homepage lists all the events that is happening soon. You can click on the event to see the details and also book tickets. It is build using React, Node, TypeScript and PostgreSQL.
 
 The Main Objective of the project is to handle booking requests under race conditons.
 # Installation and Setup
 
-## Prerequisites
+### Prerequisites
 
 Install the following before running the project:
 
@@ -22,14 +22,14 @@ Install the following before running the project:
 
 Prisma ORM 8 requires Node.js 22.18+, 24.11+, or 26+, and PostgreSQL 15 or later. Node.js 24 LTS is recommended.
 
-## 1. Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone <YOUR_REPOSITORY_URL>
 cd <PROJECT_FOLDER>
 ```
 
-## 2. Set up PostgreSQL
+### 2. Set up PostgreSQL
 
 Make sure PostgreSQL is running.
 
@@ -41,7 +41,7 @@ CREATE DATABASE booking_app;
 
 You can create the database using pgAdmin or the PostgreSQL command line.
 
-## 3. Configure the backend
+### 3. Configure the backend
 
 Navigate to the backend directory:
 
@@ -64,7 +64,7 @@ DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/booking_app"
 
 Replace `YOUR_PASSWORD` with your local PostgreSQL password.
 
-## 4. Set up the database
+### 4. Set up the database
 
 Run the existing Prisma migrations:
 
@@ -80,7 +80,7 @@ npm run db:seed
 
 The database should now contain the required tables and sample events.
 
-## 5. Start the backend
+### 5. Start the backend
 
 From the backend directory:
 
@@ -94,7 +94,7 @@ The backend API will be available at:
 http://localhost:5000
 ```
 
-## 6. Set up the frontend
+### 6. Set up the frontend
 
 Open a second terminal and navigate to the frontend directory:
 
@@ -126,7 +126,7 @@ The frontend will be available at:
 http://localhost:5173
 ```
 
-## 7. Run the application
+### 7. Run the application
 
 Both applications must be running:
 
@@ -154,7 +154,7 @@ npm run dev
 
 This starts both the frontend and backend development servers.
 
-## Troubleshooting
+### Troubleshooting
 
 - **Database connection error:** Check that PostgreSQL is running and the `DATABASE_URL` credentials are correct.
 - **Port already in use:** Stop the other application using that port or configure a different port.
@@ -162,19 +162,19 @@ This starts both the frontend and backend development servers.
 - **Database tables missing:** Run `npx prisma db migrate` from the backend directory.
 - **Frontend cannot connect to backend:** Check `_API_URL` and ensure the backend is running.
 
-## Notes
+### Notes
 
 - Do not commit `.env` files or expose database credentials.
 - Use `.env.example` files as templates when sharing the project.
 - Keep the Prisma migration files in version control so other developers can create the same database structure.
 - Run `npm install` again whenever project dependencies change.
-## Functional Requirements
+# Functional Requirements
 
 - There are three tier of tickets: VIP, Front Row, general admission(GA) priced at $100, $50 & $10. Users can view the total tickets available for the event and also see available tickets at tier level.
 - User is able to book more than 1 tickets and tickets from different tiers in a single purchase.
 - Two Users can't book same ticket 
 - UTC Date and Time is converted to local date and time for users from any place to view details based on where they are located
-## Non-Functional Requirements
+# Non-Functional Requirements
 
 ### Availability target
 
@@ -188,6 +188,7 @@ The following approaches can be used to increase the availability with four nine
 - Implement health checks, uptime monitoring, centralised logging and automated alerts.
 
 ### Scale
+
 Considering 1 million DAU and 50,000 concurrent users for future we could implement the following strategies:
 
 - For Frontend we could use CDN and static asset caching to load the web application faster and avoid wait times.
@@ -209,7 +210,7 @@ For achieving booking request p95<500ms, we implement the following the approach
 - Frontend validation to avoid unnecessary calls to the api.
 
 
-## Consistency & Concurrency
+### Consistency & Concurrency
 The following has been implemented prevent double booking under race conditions:
 
 - Used atomic SQL updates to check availability and reserve tickets in a single operation.
@@ -220,20 +221,22 @@ The following has been implemented prevent double booking under race conditions:
 - Used frontend validation for displaying availability, not enforcing booking limits.
 - Returned HTTP 409 Conflict when requested tickets are no longer available. Also updated the frontend shown quantities after the error message is shown to reflect correct data.
 
+**Note:** Most of the implementation is available in [booking.service.ts](apps/api/src/services/booking.service.ts) file
 
-## Current System Trade-offs
 
-### ***Decision:*** Using PostgreSQL for Database
-### ***Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
-### ***Future Development:*** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
+### Current System Trade-offs
 
-### *** Decision:*** No Limit to Ticket Purchase
-### *** Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.
-### ***Future Development:*** Implement quota/limit to a single user purchase.
+***Decision:*** Using PostgreSQL for Database
+***Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
+***Future Development:*** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
 
-### ***Decision:*** Tickets are directly sold rather than reserved
-### ***Trade-off:*** Users don't have enough time in race conditions to complete the purchase since, bookings are not held
-### ***Future Development:*** Ticket hold system could be implemented for furture implementation when payment and additional details needs to be filled out for purchase. This gives user enough time to book their tickets once it is reserved temporarily
+*** Decision:*** No Limit to Ticket Purchase
+*** Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.
+***Future Development:*** Implement quota/limit to a single user purchase.
+
+***Decision:*** Tickets are directly sold rather than reserved
+***Trade-off:*** Users don't have enough time in race conditions to complete the purchase since, bookings are not held
+***Future Development:*** Ticket hold system could be implemented for furture implementation when payment and additional details needs to be filled out for purchase. This gives user enough time to book their tickets once it is reserved temporarily
 
 ### (Possible) Future Implementation 
 
