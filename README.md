@@ -25,8 +25,8 @@ Prisma ORM 8 requires Node.js 22.18+, 24.11+, or 26+, and PostgreSQL 15 or later
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd <PROJECT_FOLDER>
+git clone <https://github.com/HelloRoshan/concert-ticket-booking-app.git>
+cd <concert-ticket-booking-app>
 ```
 
 ### 2. Set up PostgreSQL
@@ -215,7 +215,7 @@ The following has been implemented prevent double booking under race conditions:
 
 - Used atomic SQL updates to check availability and reserve tickets in a single operation.
 - Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)[Link to Code Block](apps/api/src/services/booking.service.ts#L89-L96)
-- Applied conditional availability checks to prevent reservations exceeding available tickets.[Link to Code Block](apps/api/src/services/booking.service.ts#L152-L170)
+- Applied conditional availability checks to prevent reservations exceeding available tickets.[Link to Code Blocks](apps/api/src/services/booking.service.ts#L152-L170)
 - Roll back the entire transaction if any booking operation fails.
 - Enforced database constraints to prevent negative quantities and ticket overselling.
 - Used frontend validation for displaying availability, not enforcing booking limits.
