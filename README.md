@@ -214,8 +214,8 @@ For achieving booking request p95<500ms, we implement the following the approach
 The following has been implemented prevent double booking under race conditions:
 
 - Used atomic SQL updates to check availability and reserve tickets in a single operation.
-- Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)
-- Applied conditional availability checks to prevent reservations exceeding available tickets.
+- Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)[booking.service.ts](apps/api/src/services/booking.service.ts#L89-L96)
+- Applied conditional availability checks to prevent reservations exceeding available tickets.[booking.service.ts](apps/api/src/services/booking.service.ts#L152-L170)
 - Roll back the entire transaction if any booking operation fails.
 - Enforced database constraints to prevent negative quantities and ticket overselling.
 - Used frontend validation for displaying availability, not enforcing booking limits.
@@ -226,16 +226,16 @@ The following has been implemented prevent double booking under race conditions:
 
 ### Current System Trade-offs
 
-***Decision:*** Using PostgreSQL for Database
-***Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
+***Decision:*** Using PostgreSQL for Database\
+***Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events\
 ***Future Development:*** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
 
-*** Decision:*** No Limit to Ticket Purchase
-*** Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.
+***Decision:*** No Limit to Ticket Purchase\
+***Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.\
 ***Future Development:*** Implement quota/limit to a single user purchase.
 
-***Decision:*** Tickets are directly sold rather than reserved
-***Trade-off:*** Users don't have enough time in race conditions to complete the purchase since, bookings are not held
+***Decision:*** Tickets are directly sold rather than reserved\
+***Trade-off:*** Users don't have enough time in race conditions to complete the purchase since, bookings are not held\
 ***Future Development:*** Ticket hold system could be implemented for furture implementation when payment and additional details needs to be filled out for purchase. This gives user enough time to book their tickets once it is reserved temporarily
 
 ### (Possible) Future Implementation 
