@@ -1,6 +1,9 @@
 import { useLoaderData } from "react-router";
 import { useState } from "react";
-import axios from "axios";
+
+import { createBooking } from "../services/booking.api";
+import { getApiErrorMessage } from "../lib/api-error";
+
 import EventInfo from "../components/EventInfo";
 import TierUpdateComponent from "../components/TierUpdateComponent";
 
@@ -65,7 +68,7 @@ export default function NotFound() {
         setUserEmail(e.target.value.trim())
     }
 
-    function bookTickets(e: any) {
+    async function bookTickets(e: any) {
         e.preventDefault();
         let tierQuantityList: any = [];
         eventDetail.eventTickets.forEach((tier: any) => {
@@ -77,32 +80,22 @@ export default function NotFound() {
 
         try{
             setProcessing(true);
-            axios.post("http://127.0.0.1:5000/api/bookings", {
+            const result = await createBooking({
                 eventId: eventDetail.eventTickets[0].eventId,
                 customerName: userName,
                 customerEmail: userEmail,
                 items: tierQuantityList
             })
-            .then((response) =>{
-                console.log(response)
-                resetValues();
-                alert('success')
-                resetValues();
-                setProcessing(false)
-            })
-            .catch((err) => {
-                alert(err.response.data.message);
-                setProcessing(false);
-            });
-
+            alert(`Booking created !! Reference: ${result.data.bookingReference}`);
+            resetValues();
         } catch(err) {
-            console.log(err);
+            alert(getApiErrorMessage(err))
             setProcessing(false);
         }
-        
-        
+        finally {
+            setProcessing(false)
+        }
     }
-
 
     return (
         <>
