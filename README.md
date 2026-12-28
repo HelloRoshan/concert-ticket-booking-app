@@ -180,6 +180,13 @@ This starts both the frontend and backend development servers.
 
 
 ### Scale
+Considering 1 million DAU and 50,000 concurrent users for future we could implement the following strategies:
+
+- For Frontend we could use CDN and static asset caching to load the web application faster and avoid wait times.
+- For Node.js API we could horizontally scale the application hosting the application in multiple instances/servers. We use load balancing to distribute the incoming traffic.
+- For PostgreSQL part, we can implement indexing, connection pooling and read replicas for faster access
+- Scale Postgres Database horizontally so, single source of truth remains for consistent and updated ticket information for users around the globe.
+- Single Database can also be a potential bottleneck. To improve availability we can use approaches as database backups, monitoring and managed database services
 
 
 ### Performance
@@ -192,14 +199,15 @@ This starts both the frontend and backend development servers.
 ### *** Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
 ### *** Future Development: *** 
 
-### *** Decision:*** No LImit to Ticket Purchase
+### *** Decision:*** No Limit to Ticket Purchase
 ### *** Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.
 ### *** Future Development: *** Implement quota/limit to a single user purchase.
 
 ### *** Decision:*** Using PostgreSQL for Database
 ### *** Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
-### *** Future Development: ***
-## Future Implementation
+### *** Future Development: *** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
+
+### (Possible) Future Implementation 
 
 These are the things that can be added to futher enhance the booking system:
 
