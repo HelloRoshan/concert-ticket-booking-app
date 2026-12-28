@@ -112,14 +112,14 @@ export async function createBooking(input: CreateBookingInput) {
       throw new BookingError("This event is no longer bookable", 409);
     }
 
-    // 2. Create the pending booking.
+    // 2. Create the confirmed booking.
     const booking = await tx.orm.public.Booking.create({
       bookingReference: `BK-${randomUUID()}`,
       eventId,
       customerName: customerName.trim(),
       customerEmail: customerEmail.trim().toLowerCase(),
       totalAmount: "0.00",
-      status: "PENDING",
+      status: "CONFIRMED",
     });
 
     let totalCents = 0n;
@@ -129,8 +129,8 @@ export async function createBooking(input: CreateBookingInput) {
     for (const item of selectedItems) {
       const reservationQuery = tx.raw.sql`
         UPDATE "event_tickets"
-        SET "reserved_quantity" =
-          "reserved_quantity" + ${item.quantity}
+        SET "sold_quantity" =
+          "sold_quantity" + ${item.quantity}
         WHERE "id" = ${item.eventTicketId}::uuid
           AND "event_id" = ${eventId}::uuid
           AND (
