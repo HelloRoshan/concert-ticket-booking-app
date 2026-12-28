@@ -191,8 +191,28 @@ Considering 1 million DAU and 50,000 concurrent users for future we could implem
 
 ### Performance
 
+For achieving booking request p95<500ms, we implement the following the approaches:
+
+- Database indexes on event IDs, tier IDs, and booking IDs
+- Atomic inventory updates to avoid unnecessary read/write oeprations
+- Connection pooling using Prisma's supported PostgreSQL connection configuration
+- Avoiding unnecessary API calls and large response payloads.
+- Keeping synchronous bookng operations minimal
+- Frontend validation to avoid unnecessary calls to the api.
+
 
 ## Consistency & Concurrency
+The following has been implemented prevent double booking under race conditions:
+
+- Used atomic SQL updates to check availability and reserve tickets in a single operation.
+- Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)
+- Applied conditional availability checks to prevent reservations exceeding available tickets.
+- Roll back the entire transaction if any booking operation fails.
+- Enforced database constraints to prevent negative quantities and ticket overselling.
+- Used frontend validation for displaying availability, not enforcing booking limits.
+- Returned HTTP 409 Conflict when requested tickets are no longer available. Also updated the frontend shown quantities after the error message is shown to reflect correct data.
+
+
 ## Current System Trade-offs
 
 ### *** Decision:*** Using PostgreSQL for Database
