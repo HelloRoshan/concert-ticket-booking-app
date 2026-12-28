@@ -46,7 +46,7 @@ You can create the database using pgAdmin or the PostgreSQL command line.
 Navigate to the backend directory:
 
 ```bash
-cd app/api
+cd apps/api
 ```
 
 Install dependencies:
@@ -55,7 +55,7 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file in the backend directory:
+Create a `.env` file in the backend directory inside `apps/api`:
 
 ```env
 PORT=5000
@@ -99,7 +99,7 @@ http://localhost:5000
 Open a second terminal and navigate to the frontend directory:
 
 ```bash
-cd apps/web
+cd ../../apps/web
 ```
 
 Install dependencies:
@@ -108,7 +108,7 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file in the frontend directory:
+Create a `.env` file in the frontend directory inside `apps/web`:
 
 ```env
 API_URL=http://localhost:5000/api
@@ -139,7 +139,7 @@ Both applications must be running:
 Open the frontend URL in your browser to use the application.
 
 ### Optionally:
-After all the installatio
+After all the above installation process you can go to the project root directory\
 From the project root directory:
 
 Install all the root directory dependencies
