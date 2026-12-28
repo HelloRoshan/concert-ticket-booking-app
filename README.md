@@ -214,8 +214,8 @@ For achieving booking request p95<500ms, we implement the following the approach
 The following has been implemented prevent double booking under race conditions:
 
 - Used atomic SQL updates to check availability and reserve tickets in a single operation.
-- Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)[booking.service.ts](apps/api/src/services/booking.service.ts#L89-L96)
-- Applied conditional availability checks to prevent reservations exceeding available tickets.[booking.service.ts](apps/api/src/services/booking.service.ts#L152-L170)
+- Leveraged PostgreSQL row-level locking to serialise concurrent updates(Avoiding Double booking in race conditions)[Link to Code Block](apps/api/src/services/booking.service.ts#L89-L96)
+- Applied conditional availability checks to prevent reservations exceeding available tickets.[Link to Code Block](apps/api/src/services/booking.service.ts#L152-L170)
 - Roll back the entire transaction if any booking operation fails.
 - Enforced database constraints to prevent negative quantities and ticket overselling.
 - Used frontend validation for displaying availability, not enforcing booking limits.
