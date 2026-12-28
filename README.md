@@ -138,6 +138,22 @@ Both applications must be running:
 
 Open the frontend URL in your browser to use the application.
 
+### Optionally:
+After all the installatio
+From the project root directory:
+
+Install all the root directory dependencies
+```bash
+npm install
+```
+then run the following command to run both front and backend servers
+
+```bash
+npm run dev
+```
+
+This starts both the frontend and backend development servers.
+
 ## Troubleshooting
 
 - **Database connection error:** Check that PostgreSQL is running and the `DATABASE_URL` credentials are correct.
