@@ -72,10 +72,12 @@ export default function NotFound() {
         e.preventDefault();
         let tierQuantityList: any = [];
         eventDetail.eventTickets.forEach((tier: any) => {
-            tierQuantityList.push({
-                eventTicketId: tier.categoryId,
-                 quantity: stateMap[tier.category.name]
-            })
+            if(stateMap[tier.category.name]>0){
+                tierQuantityList.push({
+                    eventTicketId: tier.categoryId,
+                    quantity: stateMap[tier.category.name]
+                })
+            }
         })
 
         try{
@@ -139,8 +141,8 @@ export default function NotFound() {
                         />
                         {/* Switch text choose ticket and enter details to checkout */}
                         <button type="submit"
-                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 border border-blue-700 rounded ${isProcessing ? 'cursor-not-allowed disabled:opacity-25': ''}`}
-                        disabled={isProcessing? true: false}>
+                        className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 border border-blue-700 rounded ${isProcessing||((vipTierCount+frTierCount+gaTierCount)<=0) ? 'cursor-not-allowed disabled:opacity-25': ''}`}
+                        disabled={isProcessing||((vipTierCount+frTierCount+gaTierCount)<=0)? true: false}>
                             Checkout {checkOutTotal()}
                         </button>
                     </form>
