@@ -150,8 +150,21 @@ export async function createBooking(input: CreateBookingInput) {
       // No row means the ticket doesn't belong to this event
       // or there aren't enough tickets available.
       if (reservedTickets.length === 0) {
+        const tierQuery = tx.raw.sql`
+          SELECT t.name AS tier from event_tickets as e
+            INNER JOIN ticket_categories as t
+            ON e.category_id = t.id
+            WHERE e.id = ${item.eventTicketId}
+          `
+          .returnsRow({
+            tier: 'pg/text@1'
+          }).build();
+
+        // Get Tier Name with no tickets
+        const tierName = await tx.query(tierQuery);
+
         throw new BookingError(
-          `Tickets unavailable for category ${item.eventTicketId}`,
+          `Tickets unavailable for category ${tierName[0]?.tier || item.eventTicketId}`,
           409
         );
       }
