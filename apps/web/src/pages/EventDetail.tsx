@@ -89,6 +89,10 @@ export default function NotFound() {
                 alert('success')
                 resetValues();
                 setProcessing(false)
+            })
+            .catch((err) => {
+                alert(err.response.data.message);
+                setProcessing(false);
             });
 
         } catch(err) {
