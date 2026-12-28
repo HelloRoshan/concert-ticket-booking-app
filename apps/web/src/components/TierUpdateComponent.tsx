@@ -1,9 +1,14 @@
 export default function TierUpdateComponent({ currentTicketCount, remainingTicketCount, totalTickets, tierName, tierPrice,  onTierCountUpdate}: any) {
     return (
-        <div className="py-3 mb-4 flex justify-between" style={{ maxWidth: "500px"}}>
+        <div className="py-3 mb-4 flex justify-between border-b border-gray-500" style={{ maxWidth: "500px"}}>
             <div>
-                <div className="tier-name text-md"><span className="font-bold">{tierName}</span>  USD ${tierPrice}</div>
-                <div className="text-sm">{remainingTicketCount} of {totalTickets} left</div>
+                <div className="tier-name text-md"><span className="font-bold">{tierName} Tickets</span> | USD ${tierPrice}</div>
+                {
+                    remainingTicketCount > 0 ? 
+                        (<div className="text-sm">{remainingTicketCount} of {totalTickets} left</div>)
+                    :
+                    <div className="text-xs font-bold italic text-gray-600">{tierName} tickets are sold out</div>
+                }
             </div>
             
             <div className="mt-2">
