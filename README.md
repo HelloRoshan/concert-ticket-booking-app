@@ -25,8 +25,8 @@ Prisma ORM 8 requires Node.js 22.18+, 24.11+, or 26+, and PostgreSQL 15 or later
 ### 1. Clone the repository
 
 ```bash
-git clone <https://github.com/HelloRoshan/concert-ticket-booking-app.git>
-cd <concert-ticket-booking-app>
+git clone https://github.com/HelloRoshan/concert-ticket-booking-app.git
+cd concert-ticket-booking-app
 ```
 
 ### 2. Set up PostgreSQL
