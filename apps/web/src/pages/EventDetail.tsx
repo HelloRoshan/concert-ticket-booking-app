@@ -74,7 +74,7 @@ export default function NotFound() {
         eventDetail.eventTickets.forEach((tier: any) => {
             if(stateMap[tier.category.name]>0){
                 tierQuantityList.push({
-                    eventTicketId: tier.categoryId,
+                    eventTicketId: tier.id,
                     quantity: stateMap[tier.category.name]
                 })
             }
