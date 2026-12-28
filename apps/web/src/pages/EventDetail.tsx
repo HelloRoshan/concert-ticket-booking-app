@@ -94,6 +94,8 @@ export default function NotFound() {
             resetValues();
         } catch(err) {
             alert(getApiErrorMessage(err))
+            // get updated ticket count
+            revalidator.revalidate();
             setProcessing(false);
         }
         finally {
