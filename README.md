@@ -178,6 +178,14 @@ This starts both the frontend and backend development servers.
 
 ### Availability target
 
+The following approaches can be used to increase the availability with four nine design intent:
+- Distribute frontend assets through a geographically distributed CDN.
+- Distribute incoming traffic across multiple healthy application instances.
+- Deploy multiple stateless Node.js instances across availability zones.
+- Use managed PostgreSQL with primary-replica replication and automated failover.
+- Enable automated database backups and point-in-time recovery.
+- Maintain a secondary region for disaster recovery and regional failover.
+- Implement health checks, uptime monitoring, centralised logging and automated alerts.
 
 ### Scale
 Considering 1 million DAU and 50,000 concurrent users for future we could implement the following strategies:
@@ -215,17 +223,17 @@ The following has been implemented prevent double booking under race conditions:
 
 ## Current System Trade-offs
 
-### *** Decision:*** Using PostgreSQL for Database
-### *** Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
-### *** Future Development: *** 
+### ***Decision:*** Using PostgreSQL for Database
+### ***Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
+### ***Future Development:*** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
 
 ### *** Decision:*** No Limit to Ticket Purchase
 ### *** Trade-off:*** A User might book or hoard majority of the tickets causing unfair sale.
-### *** Future Development: *** Implement quota/limit to a single user purchase.
+### ***Future Development:*** Implement quota/limit to a single user purchase.
 
-### *** Decision:*** Using PostgreSQL for Database
-### *** Trade-off:*** A relational database provide transactions, constraints and row-level locking, which are essential to prevent overselling. However, concurrent requests can cause database latency during high demand events
-### *** Future Development: *** Horizontally scale the databse. Additionally, backup and monitor database and use managed database services.
+### ***Decision:*** Tickets are directly sold rather than reserved
+### ***Trade-off:*** Users don't have enough time in race conditions to complete the purchase since, bookings are not held
+### ***Future Development:*** Ticket hold system could be implemented for furture implementation when payment and additional details needs to be filled out for purchase. This gives user enough time to book their tickets once it is reserved temporarily
 
 ### (Possible) Future Implementation 
 
