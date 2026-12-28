@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router";
+import { useLoaderData, useRevalidator } from "react-router";
 import { useState } from "react";
 
 import { createBooking } from "../services/booking.api";
@@ -9,6 +9,7 @@ import TierUpdateComponent from "../components/TierUpdateComponent";
 
 export default function NotFound() {
     const {eventDetail}  = useLoaderData();
+    const revalidator = useRevalidator();
 
     // Tier Ticket Count
     const [vipTierCount, setVIPTier] = useState(0);
@@ -89,6 +90,7 @@ export default function NotFound() {
                 items: tierQuantityList
             })
             alert(`Booking created !! Reference: ${result.data.bookingReference}`);
+            revalidator.revalidate();
             resetValues();
         } catch(err) {
             alert(getApiErrorMessage(err))
