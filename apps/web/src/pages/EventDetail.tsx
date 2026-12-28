@@ -113,7 +113,7 @@ export default function NotFound() {
                                     <TierUpdateComponent
                                         key={index}
                                         currentTicketCount={stateMap[tier.category.name]}
-                                        remainingTicketCount={tier.totalQuantity-tier.soldQuantity}
+                                        remainingTicketCount={tier.totalQuantity-tier.soldQuantity-tier.reservedQuantity}
                                         totalTickets={tier.totalQuantity}
                                         tierName={tier.category.name}
                                         tierPrice={tier.category.defaultPrice}
