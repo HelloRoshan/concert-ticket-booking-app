@@ -1,8 +1,8 @@
 import { useLoaderData } from "react-router";
 import { useState } from "react";
 import axios from "axios";
-import EventInfo from "../compoenents/EventInfo";
-import TierUpdateComponent from "../compoenents/TierUpdateComponent";
+import EventInfo from "../components/EventInfo";
+import TierUpdateComponent from "../components/TierUpdateComponent";
 
 export default function NotFound() {
     const {eventDetail}  = useLoaderData();

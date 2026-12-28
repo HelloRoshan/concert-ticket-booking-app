@@ -1,6 +1,6 @@
 import { useLoaderData } from "react-router";
 
-import EventCard from '../compoenents/EventCard';
+import EventCard from '../components/EventCard';
 
 export default function Home() {
     const {events}  = useLoaderData();
